@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>房源口播文案生成器 · 宝妈冰冰</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1f2733; --sub:#66717f; --line:#e3e8ef;
+  --brand:#1668dc; --brand-soft:#eaf2ff; --ok:#0f9d58; --ok-soft:#e8f7ef;
+  --warn:#c77700; --shadow:0 1px 3px rgba(20,40,80,.06),0 8px 24px rgba(20,40,80,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--brand);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:20px;font-weight:700}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.3px}
+.tagline{color:var(--sub);font-size:12.5px;margin:2px 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:20px;margin-bottom:16px}
+.card h2{font-size:14px;margin:0 0 4px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:20px;height:20px;border-radius:6px;background:var(--brand-soft);color:var(--brand);
+  font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.card .hint{color:var(--sub);font-size:12px;margin:0 0 14px}
+label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 5px;font-weight:600}
+label .req{color:#e04040}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+  font-size:14px;font-family:inherit;color:var(--ink);background:#fff;outline:none;transition:border .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+textarea{resize:vertical;min-height:62px;line-height:1.55}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:520px){.row3{grid-template-columns:1fr 1fr}}
+.suffix{position:relative}
+.suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:12px}
+.suffix input{padding-right:42px}
+.matchbar{margin-top:8px;font-size:12px;color:var(--ok);background:var(--ok-soft);border-radius:8px;
+  padding:7px 10px;display:none}
+.matchbar.show{display:block}
+.matchbar.miss{color:var(--warn);background:#fff5e6}
+.btn{border:0;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:transform .05s,opacity .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--brand);color:#fff;width:100%;padding:14px;font-size:15px}
+.btn-primary:hover{opacity:.92}
+.btn-ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn-mini{background:var(--brand-soft);color:var(--brand);padding:7px 11px;font-size:12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 0}
+@media(max-width:520px){.calc{grid-template-columns:1fr}}
+.calcbox{background:var(--brand-soft);border-radius:11px;padding:12px 14px;text-align:center}
+.calcbox .v{font-size:22px;font-weight:700;color:var(--brand);line-height:1.2}
+.calcbox .v small{font-size:13px;font-weight:600}
+.calcbox .k{font-size:11.5px;color:var(--sub);margin-top:4px}
+.preview{background:#fafbfc;border:1px dashed var(--line);border-radius:11px;padding:16px;
+  font-size:14px;line-height:1.95;color:#2a3340;min-height:180px;white-space:pre-wrap;word-break:break-word}
+.preview .ph{color:#aab2bd}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions .btn{flex:1}
+.copied{color:var(--ok);font-size:13px;font-weight:600;text-align:center;margin-top:8px;min-height:18px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#1f2733;color:#fff;
+  padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">冰</div>
+    <div>
+      <h1>房源口播文案生成器</h1>
+    </div>
+  </header>
+  <p class="tagline">填槽位 · 一键出稿　|　首付按 15%，月供按 30 年 / 3.05% 等额本息自动计算　|　小区名不进文案</p>
+
+  <div class="grid">
+    <!-- 左：表单 -->
+    <div class="left">
+      <div class="card">
+        <h2><span class="n">1</span>房源基本信息</h2>
+        <p class="hint">带 <span class="req">*</span> 为必填。小区名称只用来带出位置配套，不会出现在文案里。</p>
+
+        <label>小区名称 <span class="req">*</span></label>
+        <input id="community" placeholder="如：凤凰水城 / 海坡 / 解放路 / 迎宾路…" autocomplete="off">
+        <div class="matchbar" id="matchbar"></div>
+
+        <div class="row2">
+          <div>
+            <label>建筑面积（㎡）<span class="req">*</span></label>
+            <input id="area" type="number" inputmode="decimal" placeholder="如 46">
+          </div>
+          <div>
+            <label>户型 <span class="req">*</span></label>
+            <input id="layout" placeholder="如 一室一厅 / 三房一卫">
+          </div>
+        </div>
+
+        <label>空间可变 / 改造（选填）</label>
+        <input id="spaceChange" placeholder="如 可改成两室 / 客厅可隔出独立房间 / 买一层送一层">
+
+        <div class="row2">
+          <div>
+            <label>总价（万元）<span class="req">*</span></label>
+            <div class="suffix"><input id="total" type="number" inputmode="decimal" placeholder="如 45"><span>万</span></div>
+          </div>
+          <div>
+            <label>物业费单价（元/㎡·月）<span class="req">*</span></label>
+            <div class="suffix"><input id="feeUnit" type="number" inputmode="decimal" placeholder="如 3.5"><span>元</span></div>
+          </div>
+        </div>
+
+        <label>景观 / 房态 / 附加优势（选填）</label>
+        <textarea id="extra" placeholder="如：中高楼层采光好，屋内干净整洁，拎包入住，双阳台看海，正规住宅民水民电有天然气…"></textarea>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>位置与配套</h2>
+        <p class="hint">输入小区名会自动带出下面内容，可手动修改。文案只会体现"位置+配套"，不写小区名。</p>
+
+        <label>位置（进文案）</label>
+        <input id="location" placeholder="如 三亚凤凰水城片区 / 三亚海坡度假区">
+
+        <label>离海 / 交通（进文案）</label>
+        <input id="sea" placeholder="如 距离三亚湾海边1.5公里 / 步行几分钟到海边">
+
+        <label>小区配套（进文案）</label>
+        <textarea id="facility" placeholder="如 小区新环境好，有业主班车、酒店级泳池、业主食堂、儿童游乐场、便利店、快递驿站…"></textarea>
+
+        <label>周边 / 生活配套（进文案）</label>
+        <textarea id="nearby" placeholder="如 步行可达红树林度假世界、南果农贸市场，楼下大型商业综合体…"></textarea>
+
+        <label>适合人群（进文案）</label>
+        <input id="crowd" placeholder="如 适合老人过冬旅居 / 刚需常住 / 孩子上学 / 年轻人定居">
+      </div>
+    </div>
+
+    <!-- 右：计算 + 预览 -->
+    <div class="right">
+      <div class="card">
+        <h2><span class="n">3</span>自动计算（实时）</h2>
+        <p class="hint">总价不会出现在文案中，这里只做 Calculation 中转。</p>
+        <div class="calc">
+          <div class="calcbox"><div class="v" id="downV">—</div><div class="k">首付（15%）</div></div>
+          <div class="calcbox"><div class="v" id="loanV">—</div><div class="k">月供（30年/3.05%）</div></div>
+          <div class="calcbox"><div class="v" id="feeV">—</div><div class="k">物业费（月）</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">4</span>文案预览</h2>
+        <p class="hint">这就是最终口播稿，点"一键生成"后复制即可。</p>
+        <div class="preview" id="preview"><span class="ph">填好左侧信息，点下方"一键生成文案"…</span></div>
+        <div class="copied" id="copied"></div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="generate()">一键生成文案</button>
+          <button class="btn btn-ghost" onclick="copyText()" style="flex:0 0 auto">复制</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 内置片区词库（从用户提供的 6 篇文案提取，均为原文配套） ============ */
+var BUILTIN_DICT = [
+  {
+    keys:["凤凰水城","凤凰"],
+    location:"三亚湾片区",
+    sea:"距离三亚湾海边1.5公里，位置优越",
+    detail:"小区新环境好，还设有业主班车，免费接送往返海边，小区内有酒店级别标准泳池，及业主食堂供应三餐，架空层还有儿童游乐场及便利店、快递驿站，生活方便|步行可达红树林度假世界，及南果农贸市场|适合老人过冬旅居，儿孙偶尔来住，也有独立空间"
+  },
+  {
+    keys:["海坡","椰梦长廊","海坡度假区"],
+    location:"三亚海坡度假区",
+    sea:"步行可到三亚湾椰梦长廊，赏三亚湾日落",
+    detail:"小区密度低、绿化不错，自带泳池、停车场、休闲区域|周边农贸市场、超市、药店、餐饮店都有，临近九小三亚湾校区|刚需常住，有孩子上学需求，或三亚过冬旅居，想要离海近的性价比三居室"
+  },
+  {
+    keys:["解放路","第一市场","鸿洲码头","旺豪"],
+    location:"三亚解放路",
+    sea:"步行几分钟到三亚湾海边",
+    detail:"楼下自带大型商业综合体，买海鲜、买菜、吃饭、逛街下楼就搞定|三亚老牌商圈，紧邻第一市场、旺豪超市、解放路步行街，是三亚最早的市中心，烟火气足|三亚过冬旅居热门选择，重点是不限购房资格"
+  },
+  {
+    keys:["迎宾路北段","万科","迎宾北"],
+    location:"三亚迎宾路北段",
+    sea:"",
+    detail:"万科自持物业，管家式服务，园区大、绿化高，配泳池，出门既是旺豪超市，食堂、健身房、商业街、早市夜市配套成熟，生活烟火气足||总价低，空间大，适合全家过冬旅居，或者年轻人定居自住"
+  },
+  {
+    keys:["迎宾路","乐天城"],
+    location:"三亚迎宾路",
+    sea:"出行便利",
+    detail:"小区占地百亩，环境优美，绿化率高，配有露天泳池、休闲会所、儿童游乐区、健身区、羽毛球场、社区底商，小区内部休闲功能强|步行可达乐天城购物中心：超市、农贸市场、餐饮、影院、夜市应有尽有|三亚过冬旅居，常住置业的热门小区"
+  }
+];
+
+/* ============ 纯计算函数（可独立测试） ============ */
+function fmtNum(n){
+  if(n===null||n===undefined||isNaN(n)) return "";
+  var r = Math.round(n*100)/100;
+  return String(r).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1");
+}
+// 首付：总价(万) × 15%，返回 w 为单位
+function calcDownPayment(totalWan){
+  if(!totalWan||totalWan<=0) return 0;
+  return Math.round(totalWan*0.15*100)/100;
+}
+// 月供：等额本息。P=贷款本金(万→元)，年利率3.05%，30年
+function calcMonthlyPayment(totalWan, years, annualRate){
+  years = years||30; annualRate = annualRate===undefined?0.0305:annualRate;
+  if(!totalWan||totalWan<=0) return 0;
+  var P = totalWan*10000*(1-0.15);
+  var r = annualRate/12;
+  var n = years*12;
+  if(r===0) return P/n;
+  var pow = Math.pow(1+r,n);
+  return P*r*pow/(pow-1);
+}
+// 物业费：单价 × 面积，四舍五入到元
+function calcPropertyFee(unitPrice, area){
+  if(!unitPrice||!area||unitPrice<=0||area<=0) return 0;
+  return Math.round(unitPrice*area);
+}
+
+/* ============ 词库匹配（仅内置词库） ============ */
+function matchCommunity(name){
+  if(!name) return null;
+  name = String(name).trim().toLowerCase();
+  for(var i=0;i<BUILTIN_DICT.length;i++){
+    var d = BUILTIN_DICT[i];
+    for(var k=0;k<d.keys.length;k++){
+      var key = String(d.keys[k]).toLowerCase();
+      if(name.indexOf(key)>=0 || key.indexOf(name)>=0) return d;
+    }
+  }
+  return null;
+}
+
+/* ============ 卖点轻量扩写：原词不删，命中关键词补一句短评，整段最多补一处 ============ */
+function enrichExtra(s){
+  s = String(s||"").trim().replace(/[，,、；;。]+$/,"");
+  if(!s) return s;
+  var rules = [
+    {re:/河景|海景|江景|湖景|景观|看景|看海|望海|视野/, add:"视野宽敞", has:/视野/},
+    {re:/楼间距|采光|朝南|朝向|南北通透|向阳/, add:"采光通透", has:/采光/},
+    {re:/干净|整洁|房态|装修|拎包入住|崭新|保养好/, add:"住着省心", has:/省心/}
+  ];
+  var parts = s.split(/[，,、；;]/).map(function(x){return x.trim()}).filter(Boolean);
+  for(var r=0;r<rules.length;r++){
+    var rule = rules[r];
+    if(rule.has.test(s)) continue;              // 整段已有同类表达，不重复补
+    for(var i=0;i<parts.length;i++){
+      if(rule.re.test(parts[i])){
+        parts.splice(i+1, 0, rule.add);          // 紧跟命中的卖点插入，保持对应关系
+        return parts.join("，");
+      }
+    }
+  }
+  return s;
+}
+
+/* ============ 生成文案（分层叙事版） ============ */
+function buildCopy(data){
+  // 小区名脱敏：无论从词库带出还是手动填写，若文案中出现小区名一律剔除
+  function clean(s){
+    s = String(s||"").trim();
+    var name = String(data.community||"").trim();
+    if(name){ s = s.split(name).join(""); }
+    return s.replace(/[，,、；;]{2,}/g,"，").replace(/^[，,、；;]+|[，,、；;]+$/g,"");
+  }
+  // 组装一个句子：去重、去首尾顿号逗号、句末补句号
+  function sentence(s){
+    s = clean(s).replace(/[，,、；;。]+$/g,"");
+    return s ? s+"。" : "";
+  }
+  var S = [];
+
+  // ① 开场总起：面积 + 户型 + 可变空间
+  var opening = "这套房子建筑面积"+fmtNum(data.area)+"平米";
+  if(data.layout) opening += "，"+clean(data.layout);
+  if(data.spaceChange) opening += "，"+clean(data.spaceChange);
+  S.push(sentence(opening));
+
+  // ② 居住价值：景观 / 房态 / 附加优势（extra 里的内容在这里展开，不再平铺到末尾）
+  if(data.extra){
+    var e = enrichExtra(clean(data.extra).replace(/[，,、；;。]+$/g,""));
+    S.push(sentence("住得舒不舒服，先看这几个细节："+e));
+  }
+
+  // ③ 价格锚点：首付 + 月供 + 物业费（总价不出现）
+  var money = "价格这块也实在，首付"+fmtNum(data.down)+"w，月供约"+fmtNum(data.monthly)+"元，物业费每月"+fmtNum(data.fee)+"元";
+  S.push(sentence(money));
+
+  // ④ 区位交通：位置 + 离海/交通
+  if(data.location || data.sea){
+    var loc = "位置方面";
+    if(data.location) loc += "，就在"+clean(data.location);
+    if(data.sea) loc += "，"+clean(data.sea);
+    loc += "，地段没得挑";
+    S.push(sentence(loc));
+  }
+
+  // ⑤ 生活配套：小区配套 + 周边配套
+  if(data.facility || data.nearby){
+    var life = "更省心的是生活配套";
+    if(data.facility) life += "，小区里"+clean(data.facility);
+    if(data.nearby) life += "，出门"+clean(data.nearby);
+    life += "，日常起居都方便";
+    S.push(sentence(life));
+  }
+
+  // ⑥ 人群适配：适合谁（拆成排比，"不管您是…还是…都合适"）
+  if(data.crowd){
+    var crowd = clean(data.crowd).replace(/[，,、；;。]+$/g,"");
+    var items = crowd.split(/[，,、；;]/).map(function(x){return x.trim()}).filter(Boolean);
+    var crowdText;
+    if(items.length <= 1){
+      crowdText = "不管您是"+crowd+"的需求，这套房都能对上号";
+    }else{
+      crowdText = "不管您是"+items.slice(0,-1).join("、")+"，还是"+items[items.length-1]+"，这套房都能对上号";
+    }
+    S.push(sentence(crowdText));
+  }
+
+  // ⑦ 固定收尾：金句 + IP 签名（原文一字不改）
+  S.push("真正的买房比租房还要划算，如果这是您理想中的家，欢迎来看房，宝妈冰冰在三亚，安家三亚更放心。");
+
+  return S.filter(Boolean).join("");
+}
+
+/* ============ 交互 ============ */
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm=setTimeout(function(){t.classList.remove("show")},1800);
+}
+function refreshCalc(){
+  var total=parseFloat($("total").value), area=parseFloat($("area").value), fu=parseFloat($("feeUnit").value);
+  var down = calcDownPayment(total);
+  var monthly = calcMonthlyPayment(total);
+  var fee = calcPropertyFee(fu, area);
+  $("downV").innerHTML = down?fmtNum(down)+"<small> w</small>":"—";
+  $("loanV").innerHTML = monthly?fmtNum(Math.round(monthly))+"<small> 元</small>":"—";
+  $("feeV").innerHTML = fee?fmtNum(fee)+"<small> 元</small>":"—";
+  return {down:down, monthly:Math.round(monthly), fee:fee};
+}
+function applyMatch(){
+  var name=$("community").value.trim();
+  var bar=$("matchbar");
+  if(!name){ bar.className="matchbar"; return; }
+  var d = matchCommunity(name);
+  if(d){
+    var det = String(d.detail||"").split("|");
+    if(d.location) $("location").value=d.location;
+    if(d.sea) $("sea").value=d.sea;
+    if(det[0]) $("facility").value=det[0];
+    if(det[1]) $("nearby").value=det[1];
+    if(det[2]) $("crowd").value=det[2];
+    bar.className="matchbar show";
+    bar.textContent="✓ 已匹配内置词库，位置与配套已自动填入，请核对后使用";
+  }else{
+    bar.className="matchbar show miss";
+    bar.textContent="⚠ 词库未收录该小区，请手动填写下面的位置与配套";
+  }
+}
+function generate(){
+  var need = [["community","小区名称"],["area","建筑面积"],["layout","户型"],["total","总价"],["feeUnit","物业费单价"]];
+  for(var i=0;i<need.length;i++){
+    var v=$(need[i][0]).value;
+    if(!v||!String(v).trim()){ toast("请填写："+need[i][1]); $(need[i][0]).focus(); return; }
+  }
+  var c = refreshCalc();
+  var txt = buildCopy({
+    community:$("community").value.trim(),
+    area:parseFloat($("area").value),
+    layout:$("layout").value.trim(),
+    spaceChange:$("spaceChange").value.trim(),
+    down:c.down, monthly:c.monthly, fee:c.fee,
+    extra:$("extra").value.trim(),
+    location:$("location").value.trim(),
+    sea:$("sea").value.trim(),
+    facility:$("facility").value.trim(),
+    nearby:$("nearby").value.trim(),
+    crowd:$("crowd").value.trim()
+  });
+  $("preview").textContent=txt;
+  $("copied").textContent="";
+  toast("文案已生成");
+}
+function copyText(){
+  var txt=$("preview").textContent;
+  if(!txt||txt.indexOf("填好左侧")>=0){ toast("请先生成文案"); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ $("copied").textContent="✓ 已复制，可直接粘贴使用"; });
+  }else{
+    var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    $("copied").textContent="✓ 已复制，可直接粘贴使用";
+  }
+}
+/* ============ 事件绑定 ============ */
+["total","area","feeUnit"].forEach(function(id){ $(id).addEventListener("input", refreshCalc); });
+$("community").addEventListener("input", applyMatch);
+$("community").addEventListener("blur", applyMatch);
+
+/* ============ 测试导出 ============ */
+if(typeof window!=="undefined"){
+  window.__gen={calcDownPayment:calcDownPayment,calcMonthlyPayment:calcMonthlyPayment,
+    calcPropertyFee:calcPropertyFee,fmtNum:fmtNum,buildCopy:buildCopy,matchCommunity:matchCommunity,enrichExtra:enrichExtra};
+}
+</script>
+</body>
+</html>
