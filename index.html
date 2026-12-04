@@ -62,6 +62,10 @@ textarea{resize:vertical;min-height:62px;line-height:1.55}
 .actions{display:flex;gap:10px;margin-top:14px}
 .actions .btn{flex:1}
 .copied{color:var(--ok);font-size:13px;font-weight:600;text-align:center;margin-top:8px;min-height:18px}
+.community-line{display:flex;gap:8px;align-items:center}
+.community-line input{flex:1}
+.community-line select{flex:1;min-width:0}
+.savebar{margin-top:8px;font-size:12px;color:var(--sub);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#1f2733;color:#fff;
   padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
 .toast.show{opacity:1}
@@ -82,10 +86,15 @@ textarea{resize:vertical;min-height:62px;line-height:1.55}
     <div class="left">
       <div class="card">
         <h2><span class="n">1</span>房源基本信息</h2>
-        <p class="hint">带 <span class="req">*</span> 为必填。小区名称只用来带出位置配套，不会出现在文案里。</p>
+        <p class="hint">带 <span class="req">*</span> 为必填。小区名称只用来存档配套，不会出现在文案里。</p>
 
         <label>小区名称 <span class="req">*</span></label>
-        <input id="community" placeholder="如：凤凰水城 / 海坡 / 解放路 / 迎宾路…" autocomplete="off">
+        <input id="community" placeholder="输入小区名（不会自动带出配套）" autocomplete="off">
+        <div class="savebar">
+          <select id="savedSelect" onchange="loadSaved()"><option value="">— 从已存档小区选择 —</option></select>
+          <button class="btn-mini" onclick="saveCurrent()">存档当前配套</button>
+          <button class="btn-mini" onclick="delSaved()" style="background:#fff;color:#e04040">删除所选</button>
+        </div>
         <div class="matchbar" id="matchbar"></div>
 
         <div class="row2">
@@ -119,7 +128,7 @@ textarea{resize:vertical;min-height:62px;line-height:1.55}
 
       <div class="card">
         <h2><span class="n">2</span>位置与配套</h2>
-        <p class="hint">输入小区名会自动带出下面内容，可手动修改。文案只会体现"位置+配套"，不写小区名。</p>
+        <p class="hint">从上方下拉选择已存档小区可填入内容；没存档的请手动填写。文案只体现"位置+配套"，不写小区名。</p>
 
         <label>位置（进文案）</label>
         <input id="location" placeholder="如 三亚凤凰水城片区 / 三亚海坡度假区">
@@ -166,40 +175,6 @@ textarea{resize:vertical;min-height:62px;line-height:1.55}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ 内置片区词库（从用户提供的 6 篇文案提取，均为原文配套） ============ */
-var BUILTIN_DICT = [
-  {
-    keys:["凤凰水城","凤凰"],
-    location:"三亚湾片区",
-    sea:"距离三亚湾海边1.5公里，位置优越",
-    detail:"小区新环境好，还设有业主班车，免费接送往返海边，小区内有酒店级别标准泳池，及业主食堂供应三餐，架空层还有儿童游乐场及便利店、快递驿站，生活方便|步行可达红树林度假世界，及南果农贸市场|适合老人过冬旅居，儿孙偶尔来住，也有独立空间"
-  },
-  {
-    keys:["海坡","椰梦长廊","海坡度假区"],
-    location:"三亚海坡度假区",
-    sea:"步行可到三亚湾椰梦长廊，赏三亚湾日落",
-    detail:"小区密度低、绿化不错，自带泳池、停车场、休闲区域|周边农贸市场、超市、药店、餐饮店都有，临近九小三亚湾校区|刚需常住，有孩子上学需求，或三亚过冬旅居，想要离海近的性价比三居室"
-  },
-  {
-    keys:["解放路","第一市场","鸿洲码头","旺豪"],
-    location:"三亚解放路",
-    sea:"步行几分钟到三亚湾海边",
-    detail:"楼下自带大型商业综合体，买海鲜、买菜、吃饭、逛街下楼就搞定|三亚老牌商圈，紧邻第一市场、旺豪超市、解放路步行街，是三亚最早的市中心，烟火气足|三亚过冬旅居热门选择，重点是不限购房资格"
-  },
-  {
-    keys:["迎宾路北段","万科","迎宾北"],
-    location:"三亚迎宾路北段",
-    sea:"",
-    detail:"万科自持物业，管家式服务，园区大、绿化高，配泳池，出门既是旺豪超市，食堂、健身房、商业街、早市夜市配套成熟，生活烟火气足||总价低，空间大，适合全家过冬旅居，或者年轻人定居自住"
-  },
-  {
-    keys:["迎宾路","乐天城"],
-    location:"三亚迎宾路",
-    sea:"出行便利",
-    detail:"小区占地百亩，环境优美，绿化率高，配有露天泳池、休闲会所、儿童游乐区、健身区、羽毛球场、社区底商，小区内部休闲功能强|步行可达乐天城购物中心：超市、农贸市场、餐饮、影院、夜市应有尽有|三亚过冬旅居，常住置业的热门小区"
-  }
-];
-
 /* ============ 纯计算函数（可独立测试） ============ */
 function fmtNum(n){
   if(n===null||n===undefined||isNaN(n)) return "";
@@ -228,18 +203,23 @@ function calcPropertyFee(unitPrice, area){
   return Math.round(unitPrice*area);
 }
 
-/* ============ 词库匹配（仅内置词库） ============ */
-function matchCommunity(name){
-  if(!name) return null;
-  name = String(name).trim().toLowerCase();
-  for(var i=0;i<BUILTIN_DICT.length;i++){
-    var d = BUILTIN_DICT[i];
-    for(var k=0;k<d.keys.length;k++){
-      var key = String(d.keys[k]).toLowerCase();
-      if(name.indexOf(key)>=0 || key.indexOf(name)>=0) return d;
-    }
+/* ============ 存档读写（本机浏览器，只存用户手动写过的配套） ============ */
+var ARCHIVE_KEY="bc_archive_v1";
+function getArchive(){
+  try{
+    var a=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||"[]");
+    return Array.isArray(a)?a:[];
+  }catch(e){ return []; }
+}
+function setArchive(a){ localStorage.setItem(ARCHIVE_KEY,JSON.stringify(a)); }
+function renderArchiveSelect(){
+  var sel=$("savedSelect");
+  var list=getArchive();
+  var html='<option value="">— 从已存档小区选择 ('+list.length+') —</option>';
+  for(var i=0;i<list.length;i++){
+    html+='<option value="'+i+'">'+String(list[i].name||"未命名").replace(/</g,"&lt;")+'</option>';
   }
-  return null;
+  sel.innerHTML=html;
 }
 
 /* ============ 卖点轻量扩写：原词不删，命中关键词补一句短评，整段最多补一处 ============ */
@@ -272,7 +252,8 @@ function buildCopy(data){
     s = String(s||"").trim();
     var name = String(data.community||"").trim();
     if(name){ s = s.split(name).join(""); }
-    return s.replace(/[，,、；;]{2,}/g,"，").replace(/^[，,、；;]+|[，,、；;]+$/g,"");
+    return s.replace(/[，,、；;]{2,}/g,"，").replace(/^[，,、；;]+|[，,、；;]+$/g,"")
+            .replace(/出门就是/g,"出门有").replace(/旁边就是/g,"旁边有").replace(/下楼就是/g,"下楼有");
   }
   // 组装一个句子：去重、去首尾顿号逗号、句末补句号
   function sentence(s){
@@ -281,51 +262,40 @@ function buildCopy(data){
   }
   var S = [];
 
-  // ① 开场总起：面积 + 户型 + 可变空间
+  // ① 开场总起：面积 + 户型 + 可变空间 + 景观房态（合并成一句，去掉硬过渡）
   var opening = "这套房子建筑面积"+fmtNum(data.area)+"平米";
   if(data.layout) opening += "，"+clean(data.layout);
   if(data.spaceChange) opening += "，"+clean(data.spaceChange);
+  if(data.extra) opening += "，"+enrichExtra(clean(data.extra).replace(/[，,、；;。]+$/g,""));
   S.push(sentence(opening));
 
-  // ② 居住价值：景观 / 房态 / 附加优势（extra 里的内容在这里展开，不再平铺到末尾）
-  if(data.extra){
-    var e = enrichExtra(clean(data.extra).replace(/[，,、；;。]+$/g,""));
-    S.push(sentence("住得舒不舒服，先看这几个细节："+e));
-  }
-
-  // ③ 价格锚点：首付 + 月供 + 物业费（总价不出现）
-  var money = "价格这块也实在，首付"+fmtNum(data.down)+"w，月供约"+fmtNum(data.monthly)+"元，物业费每月"+fmtNum(data.fee)+"元";
+  // ② 价格锚点：首付 + 月供 + 物业费（总价不出现，去掉主观评价词）
+  var money = "首付"+fmtNum(data.down)+"w，月供约"+fmtNum(data.monthly)+"元，物业费每月"+fmtNum(data.fee)+"元";
   S.push(sentence(money));
 
-  // ④ 区位交通：位置 + 离海/交通
+  // ③ 区位交通：位置 + 离海/交通（客观陈述，不夸大）
   if(data.location || data.sea){
-    var loc = "位置方面";
-    if(data.location) loc += "，就在"+clean(data.location);
+    var loc = "位置在";
+    if(data.location) loc += clean(data.location);
     if(data.sea) loc += "，"+clean(data.sea);
-    loc += "，地段没得挑";
     S.push(sentence(loc));
   }
 
-  // ⑤ 生活配套：小区配套 + 周边配套
+  // ④ 生活配套：小区配套 + 周边配套（客观罗列，不重复"小区"、不加"日常起居都方便"套话）
   if(data.facility || data.nearby){
-    var life = "更省心的是生活配套";
-    if(data.facility) life += "，小区里"+clean(data.facility);
-    if(data.nearby) life += "，出门"+clean(data.nearby);
-    life += "，日常起居都方便";
+    var life = "";
+    if(data.facility){
+      var f = clean(data.facility);
+      life += /^小区/.test(f) ? f : "小区"+f;   // 已含"小区"开头就不重复加
+    }
+    if(data.nearby) life += (life?"，":"")+clean(data.nearby);
     S.push(sentence(life));
   }
 
-  // ⑥ 人群适配：适合谁（拆成排比，"不管您是…还是…都合适"）
+  // ⑤ 人群适配：适合谁（中性表达，"都非常合适"）
   if(data.crowd){
-    var crowd = clean(data.crowd).replace(/[，,、；;。]+$/g,"");
-    var items = crowd.split(/[，,、；;]/).map(function(x){return x.trim()}).filter(Boolean);
-    var crowdText;
-    if(items.length <= 1){
-      crowdText = "不管您是"+crowd+"的需求，这套房都能对上号";
-    }else{
-      crowdText = "不管您是"+items.slice(0,-1).join("、")+"，还是"+items[items.length-1]+"，这套房都能对上号";
-    }
-    S.push(sentence(crowdText));
+    var crowd = clean(data.crowd);
+    S.push(sentence(crowd+"，都非常合适"));
   }
 
   // ⑦ 固定收尾：金句 + IP 签名（原文一字不改）
@@ -350,24 +320,60 @@ function refreshCalc(){
   $("feeV").innerHTML = fee?fmtNum(fee)+"<small> 元</small>":"—";
   return {down:down, monthly:Math.round(monthly), fee:fee};
 }
-function applyMatch(){
-  var name=$("community").value.trim();
+function showBar(msg,isErr){
   var bar=$("matchbar");
-  if(!name){ bar.className="matchbar"; return; }
-  var d = matchCommunity(name);
-  if(d){
-    var det = String(d.detail||"").split("|");
-    if(d.location) $("location").value=d.location;
-    if(d.sea) $("sea").value=d.sea;
-    if(det[0]) $("facility").value=det[0];
-    if(det[1]) $("nearby").value=det[1];
-    if(det[2]) $("crowd").value=det[2];
-    bar.className="matchbar show";
-    bar.textContent="✓ 已匹配内置词库，位置与配套已自动填入，请核对后使用";
-  }else{
-    bar.className="matchbar show miss";
-    bar.textContent="⚠ 词库未收录该小区，请手动填写下面的位置与配套";
+  bar.className=isErr?"matchbar show miss":"matchbar show";
+  bar.textContent=msg;
+}
+// 从下拉选择已存档小区 → 手动载入（不自动带出）
+function loadSaved(){
+  var idx=$("savedSelect").value;
+  if(idx===""){ showBar("请从下拉选择一个已存档小区",true); return; }
+  var rec=getArchive()[parseInt(idx,10)];
+  if(!rec){ showBar("存档记录不存在，请重新选择",true); return; }
+  $("community").value=rec.name||"";
+  $("location").value=rec.location||"";
+  $("sea").value=rec.sea||"";
+  $("facility").value=rec.facility||"";
+  $("nearby").value=rec.nearby||"";
+  $("crowd").value=rec.crowd||"";
+  showBar("✓ 已载入「"+rec.name+"」的存档配套，请核对");
+}
+// 把当前填写的位置配套存到当前小区名下（同名覆盖）
+function saveCurrent(){
+  var name=$("community").value.trim();
+  if(!name){ showBar("请先填写小区名称再存档",true); return; }
+  var rec={
+    name:name,
+    location:$("location").value.trim(),
+    sea:$("sea").value.trim(),
+    facility:$("facility").value.trim(),
+    nearby:$("nearby").value.trim(),
+    crowd:$("crowd").value.trim()
+  };
+  var list=getArchive();
+  var found=false;
+  for(var i=0;i<list.length;i++){
+    if(list[i].name===name){ list[i]=rec; found=true; break; }
   }
+  if(!found) list.push(rec);
+  setArchive(list);
+  renderArchiveSelect();
+  $("savedSelect").value="";
+  showBar("✓ 已存档「"+name+"」的配套，下次可从下拉选择填入");
+}
+// 删除当前下拉选中的存档
+function delSaved(){
+  var idx=$("savedSelect").value;
+  if(idx===""){ showBar("请先从下拉选择要删除的小区",true); return; }
+  var list=getArchive();
+  var rec=list[parseInt(idx,10)];
+  if(!rec){ showBar("存档记录不存在",true); return; }
+  if(!confirm("确定删除「"+rec.name+"」的存档吗？")) return;
+  list.splice(parseInt(idx,10),1);
+  setArchive(list);
+  renderArchiveSelect();
+  showBar("已删除「"+rec.name+"」的存档");
 }
 function generate(){
   var need = [["community","小区名称"],["area","建筑面积"],["layout","户型"],["total","总价"],["feeUnit","物业费单价"]];
@@ -406,13 +412,13 @@ function copyText(){
 }
 /* ============ 事件绑定 ============ */
 ["total","area","feeUnit"].forEach(function(id){ $(id).addEventListener("input", refreshCalc); });
-$("community").addEventListener("input", applyMatch);
-$("community").addEventListener("blur", applyMatch);
+renderArchiveSelect();
 
 /* ============ 测试导出 ============ */
 if(typeof window!=="undefined"){
   window.__gen={calcDownPayment:calcDownPayment,calcMonthlyPayment:calcMonthlyPayment,
-    calcPropertyFee:calcPropertyFee,fmtNum:fmtNum,buildCopy:buildCopy,matchCommunity:matchCommunity,enrichExtra:enrichExtra};
+    calcPropertyFee:calcPropertyFee,fmtNum:fmtNum,buildCopy:buildCopy,enrichExtra:enrichExtra,
+    getArchive:getArchive,setArchive:setArchive};
 }
 </script>
 </body>
