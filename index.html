@@ -171,8 +171,10 @@ textarea{resize:vertical;min-height:62px;line-height:1.55}
         <div class="copied" id="copied"></div>
         <div class="actions">
           <button class="btn btn-primary" onclick="generate()">一键生成文案</button>
+          <button class="btn btn-ghost" onclick="aiPolish()" id="polishBtn">✦ AI 润色</button>
           <button class="btn btn-ghost" onclick="copyText()" style="flex:0 0 auto">复制</button>
         </div>
+        <div class="cloudbar" id="polishbar" style="display:none"></div>
       </div>
     </div>
   </div>
@@ -470,6 +472,36 @@ function generate(){
   $("preview").textContent=txt;
   $("copied").textContent="";
   toast("文案已生成");
+}
+// AI 润色：把当前预览文案发给云端 AI 润色，结果写回预览区
+var AI_POLISH_URL="https://agentdata-d3gy3iioa56710afc-1478166273.ap-shanghai.app.tcloudbase.com/ai-polish";
+async function aiPolish(){
+  var bar=$("polishbar"), btn=$("polishBtn");
+  var txt=$("preview").textContent;
+  if(!txt || txt.indexOf("填好左侧")>=0){ toast("请先生成文案"); return; }
+  bar.style.display="block";
+  bar.className="cloudbar";
+  bar.textContent="✦ AI 正在润色，约需 10-20 秒…";
+  btn.disabled=true; btn.textContent="✦ 润色中…";
+  try{
+    var resp=await fetch(AI_POLISH_URL,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:txt})
+    });
+    if(!resp.ok) throw new Error("网络错误 "+resp.status);
+    var result=await resp.json();
+    if(!result.ok || !result.text) throw new Error(result.error||"AI 未返回内容");
+    $("preview").textContent=result.text.trim();
+    $("copied").textContent="";
+    bar.className="cloudbar ok";
+    bar.textContent="✓ 已润色：补了少量自然过渡，卖点与数字均保留。可继续复制或再次润色。";
+    toast("AI 润色完成");
+  }catch(e){
+    bar.className="cloudbar warn";
+    bar.textContent="✗ 润色失败："+(e&&e.message?e.message:"未知错误")+"（原文案未改动，可直接使用）";
+  }finally{
+    btn.disabled=false; btn.textContent="✦ AI 润色";
+  }
 }
 function copyText(){
   var txt=$("preview").textContent;
